@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Community-Survival</title>
+<style>
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+  html,body{margin:0;height:100%;overflow:hidden;background:#87ceeb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  canvas{display:block}
+  #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#9be15d,#00e3ae);z-index:10}
+  .card{background:#fff;border-radius:24px;padding:26px;width:min(92vw,380px);text-align:center;box-shadow:0 10px 30px #0004}
+  .card h1{margin:0 0 4px;font-size:30px}
+  .card p{margin:4px 0 14px;color:#555}
+  input{width:100%;font-size:20px;padding:12px;border:3px solid #ddd;border-radius:14px;text-align:center;-webkit-user-select:text;user-select:text}
+  .cols{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+  .col{width:38px;height:38px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px #ccc;cursor:pointer}
+  .col.sel{box-shadow:0 0 0 4px #333}
+  button{font-size:20px;font-weight:700;border:0;border-radius:16px;padding:14px 20px;background:#40c057;color:#fff;cursor:pointer}
+  #play{width:100%}
+  .help{font-size:14px;color:#444;text-align:left;margin-top:14px;line-height:1.5}
+  #hud{position:fixed;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none;z-index:5;gap:8px}
+  .pill{background:#0006;color:#fff;border-radius:14px;padding:6px 12px;font-size:18px;font-weight:700;text-shadow:0 1px 2px #000a}
+  #log{position:fixed;left:8px;top:60px;width:min(70vw,360px);z-index:5;pointer-events:none;color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+  #log div{background:#0005;border-radius:10px;padding:4px 10px;margin-bottom:4px;font-size:15px}
+  #btns{position:fixed;right:12px;bottom:14px;display:flex;flex-direction:column;gap:10px;z-index:5}
+  #btns button{width:74px;height:74px;border-radius:50%;font-size:30px;padding:0;background:#fff9;border:3px solid #fff;box-shadow:0 3px 10px #0004}
+  #btns button small{display:block;font-size:11px;color:#333}
+  #joy{position:fixed;left:18px;bottom:18px;width:130px;height:130px;border-radius:50%;background:#fff4;border:3px solid #fff8;z-index:5;display:none}
+  #knob{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:#fffb}
+  #chatbtn{position:fixed;left:8px;bottom:170px;z-index:5;width:54px;height:54px;border-radius:50%;padding:0;font-size:24px;background:#fff9;display:none}
+  #chatrow{position:fixed;left:8px;right:8px;bottom:8px;display:none;z-index:8;gap:6px}
+  #night{position:fixed;inset:0;pointer-events:none;background:#001a;opacity:0;z-index:2;transition:opacity 1s}
+  #hit{position:fixed;inset:0;pointer-events:none;background:#f00;opacity:0;z-index:3;transition:opacity .3s}
+</style>
+</head>
+<body>
+<div id="menu"><div class="card">
+  <h1>🌳 Community-Survival</h1>
+  <p>Überlebt gemeinsam die Nacht!</p>
+  <input id="name" maxlength="14" placeholder="Dein Name">
+  <div class="cols" id="cols"></div>
+  <button id="play">Los geht's!</button>
+  <div class="help">🪵 Bäume, 🪨 Steine und 🫐 Beeren sammeln<br>🔥 Lagerfeuer bauen (5 Holz + 2 Steine)<br>🌙 Nachts kommen freundlich-freche Schleime – am Feuer bist du sicher!<br><b>Handy:</b> links Stick, rechts wischen = umschauen<br><b>PC:</b> WASD/Pfeile, Maus ziehen, Leertaste = Schlagen, E = Essen, F = Feuer, Enter = Chat</div>
+</div></div>
+<div id="hud" style="display:none">
+  <div class="pill" id="hp">❤️ 10</div>
+  <div class="pill" id="food">🍖 10</div>
+  <div class="pill" id="inv">🪵0 🪨0 🫐0</div>
+  <div class="pill" id="clock">☀️ Tag</div>
+</div>
+<div id="log"></div>
+<div id="night"></div><div id="hit"></div>
+<div id="joy"><div id="knob"></div></div>
+<div id="btns" style="display:none">
+  <button id="bHit">⛏️<small>Schlagen</small></button>
+  <button id="bEat">🫐<small>Essen</small></button>
+  <button id="bFire">🔥<small>Feuer</small></button>
+</div>
+<button id="chatbtn">💬</button>
+<div id="chatrow"><input id="chat" maxlength="60" placeholder="Nachricht…"><button id="send">➤</button></div>
+
+<script type="importmap">{"imports":{"three":"/three/three.module.js"}}</script>
+<script type="module" src="/game.js"></script>
+</body>
+</html>
