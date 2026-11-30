@@ -5,6 +5,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 
 const app = express();
+app.use('/three-addons', express.static(path.join(__dirname, 'node_modules/three/examples/jsm')));
 app.use('/three', express.static(path.join(__dirname, 'node_modules/three/build')));
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (_, res) => res.send('ok'));
@@ -12,7 +13,8 @@ app.get('/health', (_, res) => res.send('ok'));
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
-const R = 90;               // Weltradius
+let R = 145;                // Weltradius (kommt aus terrain.mjs)
+let T = null;               // Gelände-Funktionen
 const DAY_LEN = 240;        // Sekunden pro Tag
 const MAX_PLAYERS = 40;
 const FIRE_R = 9;           // Schutzradius Lagerfeuer
@@ -23,13 +25,15 @@ let nextId = 1;
 const resources = [];
 function spawnRes(type, n, minDist) {
   for (let i = 0; i < n; i++) {
-    const a = rnd(0, Math.PI * 2), d = rnd(minDist, R - 4);
-    resources.push({ id: nextId++, type, x: Math.cos(a) * d, z: Math.sin(a) * d, hp: type === 'bush' ? 1 : 3, dead: 0 });
+    for (let tries = 0; tries < 40; tries++) {
+      const a = rnd(0, Math.PI * 2), d = Math.sqrt(rnd(minDist * minDist, 120 * 120));
+      const x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (T.height(x, z) < 0.9) continue; // nicht im Wasser
+      resources.push({ id: nextId++, type, x, z, hp: type === 'bush' ? 1 : 3, dead: 0 });
+      break;
+    }
   }
 }
-spawnRes('tree', 70, 8);
-spawnRes('rock', 30, 10);
-spawnRes('bush', 35, 6);
 
 const players = new Map();   // ws -> player
 const monsters = [];
@@ -135,12 +139,12 @@ setInterval(() => {
   // Monster erscheinen nachts
   const pl = [...players.values()];
   if (night && pl.length) {
-    const cap = Math.min(40, 4 + pl.length * 3);
+    const cap = Math.min(50, 6 + pl.length * 3);
     if (monsters.length < cap && Math.random() < 0.25) {
       const t = pl[Math.floor(Math.random() * pl.length)];
       const a = rnd(0, Math.PI * 2), d = rnd(28, 40);
       const x = t.x + Math.cos(a) * d, z = t.z + Math.sin(a) * d;
-      if (Math.hypot(x, z) < R && !nearFire(x, z)) monsters.push({ id: nextId++, x, z, hp: 2, vx: 0, vz: 0, kb: 0, cd: 0 });
+      if (Math.hypot(x, z) < R - 10 && T.height(x, z) > 0.4 && !nearFire(x, z)) monsters.push({ id: nextId++, x, z, hp: 2, vx: 0, vz: 0, kb: 0, cd: 0 });
     }
   } else if (!night) {
     // Morgens lösen sich Schleime auf
@@ -200,4 +204,10 @@ setInterval(() => {
 }, 30000);
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`Community-Survival läuft auf Port ${PORT}`));
+import('./public/terrain.mjs').then(mod => {
+  T = mod; R = mod.R;
+  spawnRes('tree', 280, 10);
+  spawnRes('rock', 100, 12);
+  spawnRes('bush', 100, 6);
+  server.listen(PORT, () => console.log(`Community-Survival läuft auf Port ${PORT}`));
+});
