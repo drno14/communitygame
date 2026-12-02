@@ -5,6 +5,8 @@
 Bäume, Steine und Beeren sammeln, Lagerfeuer bauen und gemeinsam die Nächte überleben.
 Nachts kommen freche Schleime (kein Blut, nur 1 Herz Schaden mit Pause) – am Lagerfeuer ist man sicher.
 
+**Features:** große Insel mit Hügeln, Seen und Strand · Tag/Nacht mit Sonne, Mond und Sternen · Schatten · Wellen · animierte Spielfiguren · Hasen · Minikarte · Sounds · Ziel-Ring zeigt, was man gerade sammeln kann.
+
 ## Lokal starten
 ```
 npm install

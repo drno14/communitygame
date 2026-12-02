@@ -49,7 +49,7 @@ const clean = s => String(s || '').replace(/[<>]/g, '').trim().slice(0, 14);
 function newPlayer(name, color) {
   return {
     id: nextId++, name: clean(name) || 'Spieler', color: COLORS.includes(color) ? color : COLORS[0],
-    x: rnd(-3, 3), z: rnd(-3, 3), ry: 0, hp: 10, hunger: 10, hungerT: 0, hitT: 0, atk: 0,
+    x: rnd(-3, 3), z: rnd(-3, 3), ry: 0, hp: 10, hunger: 10, hungerT: 0, hitT: 0, atk: 0, inv0: 0,
     inv: { wood: 0, stone: 0, berry: 0 }, score: 0,
   };
 }
@@ -139,7 +139,7 @@ setInterval(() => {
   // Monster erscheinen nachts
   const pl = [...players.values()];
   if (night && pl.length) {
-    const cap = Math.min(50, 6 + pl.length * 3);
+    const cap = Math.min(30, 3 + pl.length * 2);
     if (monsters.length < cap && Math.random() < 0.25) {
       const t = pl[Math.floor(Math.random() * pl.length)];
       const a = rnd(0, Math.PI * 2), d = rnd(28, 40);
@@ -165,13 +165,18 @@ setInterval(() => {
       if (fd < FIRE_R) { dx = mo.x - f.x; dz = mo.z - f.z; }
     }
     const l = Math.hypot(dx, dz) || 1;
-    const sp = td < 30 ? 3.2 : 0;
+    const sp = td < 30 ? 2.6 : 0;
     mo.x += dx / l * sp * DT; mo.z += dz / l * sp * DT;
-    if (td < 1.6 && mo.cd === 0 && !nearFire(t.x, t.z)) { t.hp -= 1; mo.cd = 1.5; }
+    if (td < 1.6 && mo.cd === 0 && t.inv0 === 0 && !nearFire(t.x, t.z)) {
+      // 1 Herz Schaden, dann 2 Sekunden Schutz; der Schleim hüpft zurück
+      t.hp -= 1; t.inv0 = 2; mo.cd = 3;
+      mo.kb = 0.35; mo.vx = -dx / l * 12; mo.vz = -dz / l * 12;
+    }
   }
 
   for (const p of pl) {
     p.atk = Math.max(0, p.atk - DT);
+    p.inv0 = Math.max(0, p.inv0 - DT);
     p.hungerT += DT;
     if (p.hungerT > 14) { p.hungerT = 0; if (p.hunger > 0) p.hunger--; else p.hp -= 1; }
     // Heilung am Feuer
